@@ -53,6 +53,17 @@ blocked by bot checks quickly and breaks the stores' terms. Scraping is used onl
 low-risk: reading **one page that a user pasted**, which works on most stores through the product data
 they publish for Google. When a store shows a bot check, the API says so plainly.
 
+## Run it on Windows (easiest)
+
+1. Install **Node.js LTS** (version 22 or newer) from https://nodejs.org if you don't have it.
+2. Unzip the project (don't run it from inside the zip).
+3. Double-click **`start-olykook.bat`**. The first run installs what's needed (a minute or two),
+   then Olykook opens in your browser at http://localhost:3000.
+4. Keep the black window open while you use it. Close it to stop Olykook.
+
+If Windows shows "Windows protected your PC", click **More info → Run anyway** (it appears for
+any downloaded .bat file).
+
 ## Getting started
 
 ```bash

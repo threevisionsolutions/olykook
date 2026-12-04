@@ -4,6 +4,7 @@ import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { streamSSE } from "hono/streaming";
 import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { z } from "zod";
 import { config } from "./config.js";
 import { visionConfigured } from "./ai/describeImage.js";
@@ -185,10 +186,13 @@ app.onError((err, c) => {
   return c.json({ error: "Something went wrong" }, 500);
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Start the server only when this file is run directly (not when tests import it).
+// pathToFileURL handles Windows paths (C:\...), which a plain "file://" + path does not.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const configured = providers.filter((p) => p.isConfigured()).map((p) => p.name);
   serve({ fetch: app.fetch, port: config.port }, (info) => {
-    console.log(`Olykook running: chat at http://localhost:${info.port}  ·  API test page at http://localhost:${info.port}/playground`);
+    console.log(`Olykook is running: open http://localhost:${info.port}`);
+    console.log(`  AI chat: http://localhost:${info.port}/chat   ·   API test page: http://localhost:${info.port}/playground`);
     if (!chatConfigured()) console.log("AI chat is off until you set ANTHROPIC_API_KEY in .env.");
     console.log(configured.length ? `Connected stores: ${configured.join(", ")}` : "No store APIs configured yet. Copy .env.example to .env and add keys.");
     console.log("Pasted links work without any keys (read from the product page).");
