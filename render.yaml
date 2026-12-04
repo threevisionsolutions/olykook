@@ -1,0 +1,17 @@
+# One-click deploy on Render's free tier:
+# https://render.com/deploy?repo=https://github.com/threevisionsolutions/olykook
+services:
+  - type: web
+    name: olykook
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DEFAULT_COUNTRY
+        value: PK
+      - key: DEFAULT_CURRENCY
+        value: PKR

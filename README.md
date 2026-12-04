@@ -53,6 +53,14 @@ blocked by bot checks quickly and breaks the stores' terms. Scraping is used onl
 low-risk: reading **one page that a user pasted**, which works on most stores through the product data
 they publish for Google. When a store shows a bot check, the API says so plainly.
 
+## Put it online for free (shareable link)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/threevisionsolutions/olykook)
+
+Click the button, sign in to Render with GitHub (free), and approve. After a few minutes Olykook is live at
+an address like `https://olykook.onrender.com`. Settings come from `render.yaml`. On the free plan the site
+sleeps after 15 minutes without visitors, and the next visit takes about a minute to wake it.
+
 ## Run it on Windows (easiest)
 
 1. Install **Node.js LTS** (version 22 or newer) from https://nodejs.org if you don't have it.
