@@ -13,6 +13,7 @@ import { providers } from "./providers/index.js";
 import { searchByImage } from "./services/imageSearch.js";
 import { resolveUrls } from "./services/resolveUrl.js";
 import { searchAll } from "./services/search.js";
+import { understandQuery } from "./search/understand.js";
 import type { SourceId } from "./types.js";
 
 export const app = new Hono();
@@ -55,6 +56,33 @@ app.get("/api/search", async (c) => {
   const { q, limit, min_price, max_price, sort, sources } = parsed.data;
   const result = await searchAll({ query: q, limit, minPrice: min_price, maxPrice: max_price, sort }, { sources });
   return c.json(result);
+});
+
+const FindParams = z.object({
+  q: z.string().trim().min(1, "q is required").max(300),
+  min_price: z.coerce.number().min(0).optional(),
+  max_price: z.coerce.number().min(0).optional(),
+  sort: z.enum(["relevance", "price_asc", "price_desc", "rating"]).optional(),
+  limit: z.coerce.number().int().min(1).max(48).optional(),
+  /** "1" = search q exactly as given (used when the shopper edits the chips). */
+  raw: z.enum(["0", "1"]).optional(),
+});
+
+/**
+ * GET /api/find?q=bachon ke joote 3000 se kam
+ * Natural-language search with no AI cost: understands Roman Urdu, Urdu and price phrases,
+ * then searches every connected store. Explicit min_price / max_price / sort override what was understood.
+ */
+app.get("/api/find", async (c) => {
+  const parsed = FindParams.safeParse(c.req.query());
+  if (!parsed.success) return c.json(badRequest(parsed.error), 400);
+  const p = parsed.data;
+  const u = p.raw === "1" ? { query: p.q, chips: [], original: p.q } : understandQuery(p.q);
+  const minPrice = p.min_price ?? ("minPrice" in u ? u.minPrice : undefined);
+  const maxPrice = p.max_price ?? ("maxPrice" in u ? u.maxPrice : undefined);
+  const sort = p.sort ?? ("sort" in u ? u.sort : undefined);
+  const result = await searchAll({ query: u.query, minPrice, maxPrice, sort, limit: p.limit ?? 24 });
+  return c.json({ understood: { query: u.query, minPrice, maxPrice, sort: sort ?? "relevance", original: u.original }, ...result });
 });
 
 /** POST /api/resolve  { "urls": ["https://www.amazon.com/dp/B0…", "https://www.ebay.com/itm/…"] } */
@@ -148,7 +176,8 @@ app.post("/api/chat", bodyLimit({ maxSize: 16 * 1024 * 1024, onError: (c) => c.j
 });
 
 const page = (file: string) => readFileSync(new URL(`../public/${file}`, import.meta.url), "utf8");
-app.get("/", (c) => c.html(page("chat.html")));
+app.get("/", (c) => c.html(page("index.html")));
+app.get("/chat", (c) => c.html(page("chat.html")));
 app.get("/playground", (c) => c.html(page("playground.html")));
 
 app.onError((err, c) => {

@@ -10,11 +10,12 @@ export const config = {
   get port() {
     return Number(env("PORT", "3000"));
   },
+  /** Where shoppers are. Olykook launches in Pakistan. */
   get country() {
-    return env("DEFAULT_COUNTRY", "US");
+    return env("DEFAULT_COUNTRY", "PK");
   },
   get currency() {
-    return env("DEFAULT_CURRENCY", "USD");
+    return env("DEFAULT_CURRENCY", "PKR");
   },
 
   ebay: {
@@ -82,6 +83,14 @@ export const config = {
       return env("SHOPIFY_AGENT_PROFILE_URL", "https://shopify.dev/ucp/agent-profiles/examples/2026-08-25/valid-with-capabilities.json");
     },
     get disabled() { return env("SHOPIFY_CATALOG_DISABLED") === "true"; },
+    /**
+     * Only show stores that ship from this country (ISO code). Defaults to DEFAULT_COUNTRY,
+     * so Pakistani shoppers see Pakistani stores priced in PKR. Set to "any" to include foreign stores.
+     */
+    get shipsFrom() {
+      const v = env("SHOPIFY_SHIPS_FROM", env("DEFAULT_COUNTRY", "PK"));
+      return v.toLowerCase() === "any" ? "" : v.toUpperCase();
+    },
   },
 
   anthropic: {

@@ -1,5 +1,11 @@
 # Olykook: AI shopping assistant
 
+> **Now launching in Pakistan (Phase 1).** The home page searches Pakistani stores in the shopper's own
+> words (English, Roman Urdu or Urdu, with budgets like "3000 se kam") at no running cost: Shopify's free
+> catalog limited to stores shipping from Pakistan, prices in PKR, and a built-in query interpreter
+> (`src/search/understand.ts`) instead of a paid AI call. Wishlist and compare work in the browser.
+> The Claude chat (`/chat`) is optional and appears once `ANTHROPIC_API_KEY` is set.
+
 Chat with an AI that finds and compares products from stores across the internet. Shoppers can describe
 what they want, paste product links to compare, or upload a photo. The assistant (Claude) searches the
 connected stores, reads the links, compares price, ratings and specs, and shows its top picks as cards.
@@ -52,8 +58,8 @@ they publish for Google. When a store shows a bot check, the API says so plainly
 ```bash
 npm install
 cp .env.example .env      # add the keys you have; everything is optional
-npm run dev               # http://localhost:3000 = chat,  /playground = API test page
-npm test                  # 71 tests, no keys or network needed
+npm run dev               # http://localhost:3000 = search,  /chat = AI chat,  /playground = API test page
+npm test                  # 92 tests, no keys or network needed
 npm run search -- "wireless earbuds"                     # check your keys from the terminal
 npm run search -- https://www.amazon.com/dp/B0BX2L8PBT   # read pasted links
 ```
@@ -90,6 +96,7 @@ follow-up messages in a chat cost less. The server logs token usage per call (`[
 
 | Endpoint | What it does |
 |---|---|
+| `GET /api/find?q=bachon ke joote 3000 se kam` | Free natural-language search: understands Roman Urdu/Urdu/English and budgets, then searches all connected stores. Optional `min_price`, `max_price`, `sort`, `limit`, `raw=1` |
 | `POST /api/chat` `{conversation_id?, message, photos?: [{base64, mime_type}]}` | One chat turn, streamed as Server-Sent Events (`conversation`, `text`, `tool_start`, `products`, `recommendations`, `tool_end`, `done` / `error`) |
 | `GET /api/search?q=…&max_price=&min_price=&sort=relevance\|price_asc\|price_desc\|rating&sources=amazon,ebay&limit=` | Searches all connected stores in parallel |
 | `POST /api/resolve` `{"urls": [...]}` | Reads up to 10 pasted product links |

@@ -65,6 +65,9 @@ describe("Shopify Global Catalog", () => {
   it("converts minor units correctly, including currencies without cents", () => {
     expect(fromMinor({ amount: 23999, currency: "USD" })).toEqual({ amount: 239.99, currency: "USD" });
     expect(fromMinor({ amount: 4500, currency: "JPY" })).toEqual({ amount: 4500, currency: "JPY" });
+    // PKR arrives in paisa (229900 = Rs 2,299), even though Intl displays PKR without decimals.
+    expect(fromMinor({ amount: 229900, currency: "PKR" })).toEqual({ amount: 2299, currency: "PKR" });
+    expect(fromMinor({ amount: 12500, currency: "KWD" })).toEqual({ amount: 12.5, currency: "KWD" });
   });
 
   it("sends an anonymous search with the agent profile, price filter in cents and US shipping", async () => {

@@ -53,16 +53,19 @@ async function callTool(name: string, catalog: Record<string, unknown>): Promise
 }
 
 /** Minor units → amount, respecting currencies without cents (JPY, KRW…). */
+/**
+ * ISO 4217 minor units. Don't use Intl's display digits here: they differ for some
+ * currencies (Intl shows PKR with no decimals, but PKR prices arrive in paisa, 1/100).
+ */
+const ZERO_DECIMAL = new Set(["BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "UYI", "VND", "VUV", "XAF", "XOF", "XPF"]);
+const THREE_DECIMAL = new Set(["BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"]);
+
 export function fromMinor(m: any): Money | undefined {
   const amount = toNumber(m?.amount);
   if (amount === undefined || !m?.currency) return undefined;
-  let digits = 2;
-  try {
-    digits = new Intl.NumberFormat("en", { style: "currency", currency: m.currency }).resolvedOptions().maximumFractionDigits ?? 2;
-  } catch {
-    /* unknown currency code: assume cents */
-  }
-  return { amount: amount / 10 ** digits, currency: m.currency };
+  const currency = String(m.currency).toUpperCase();
+  const digits = ZERO_DECIMAL.has(currency) ? 0 : THREE_DECIMAL.has(currency) ? 3 : 2;
+  return { amount: amount / 10 ** digits, currency };
 }
 
 /** "Driver Size: 40 mm" → ["Driver Size", "40 mm"] */
@@ -145,7 +148,11 @@ function buildFilters(q: Partial<SearchQuery>) {
   const price: Record<string, number> = {};
   if (q.minPrice !== undefined) price.min = Math.round(q.minPrice * 100);
   if (q.maxPrice !== undefined) price.max = Math.round(q.maxPrice * 100);
-  return compact({ ships_to: { country: config.country }, price: Object.keys(price).length ? price : undefined });
+  return compact({
+    ships_to: { country: config.country },
+    ships_from: config.shopify.shipsFrom ? [{ country: config.shopify.shipsFrom }] : undefined,
+    price: Object.keys(price).length ? price : undefined,
+  });
 }
 
 const context = () => ({ address_country: config.country, currency: config.currency });

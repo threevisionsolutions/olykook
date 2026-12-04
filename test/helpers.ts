@@ -49,5 +49,6 @@ export const ALL_KEYS = [
 export function clearEnv() {
   setEnv(Object.fromEntries(ALL_KEYS.map((k) => [k, undefined])));
   // Shopify's catalog needs no key, so it would join every test's search; tests opt in explicitly.
-  setEnv({ SHOPIFY_CATALOG_DISABLED: "true" });
+  // Older tests were written for a US setup; Pakistan tests set PK/PKR themselves.
+  setEnv({ SHOPIFY_CATALOG_DISABLED: "true", DEFAULT_COUNTRY: "US", DEFAULT_CURRENCY: "USD", SHOPIFY_SHIPS_FROM: "any" });
 }

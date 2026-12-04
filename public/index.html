@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Olykook: Search Pakistan's Stores</title>
+<meta name="description" content="Search products from stores across Pakistan in your own words: English, Roman Urdu or Urdu." />
+<style>
+  :root {
+    --bg: #f6f6f3; --surface: #ffffff; --surface-2: #efefeb; --text: #1a1a1d; --muted: #6a6a72; --line: #e2e2dd;
+    --accent: #0f7b4f; --accent-ink: #ffffff; --accent-soft: #e3f3ea; --star: #b7791f; --heart: #d93654; --bad: #b3261e;
+    --radius: 14px; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #101112; --surface: #1a1b1d; --surface-2: #232427; --text: #f1f1f2; --muted: #a0a0a8; --line: #2e2f33;
+      --accent: #3fbf86; --accent-ink: #06150e; --accent-soft: #15291f; --star: #f2c14e; --heart: #ff6b85; --bad: #ff8a80; --shadow: none; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Nastaliq Urdu", sans-serif; }
+  a { color: inherit; }
+  button { font: inherit; cursor: pointer; color: inherit; }
+  [hidden] { display: none !important; }
+
+  header { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 1180px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
+  .brand { font-weight: 800; font-size: 18px; letter-spacing: -.02em; text-decoration: none; display: flex; align-items: center; gap: 8px; flex: none; }
+  .brand span { width: 26px; height: 26px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: 14px; }
+  .search { flex: 1; display: flex; align-items: center; gap: 6px; background: var(--bg); border: 1.5px solid var(--line); border-radius: 999px; padding: 4px 4px 4px 14px; min-width: 0; }
+  .search:focus-within { border-color: var(--accent); }
+  .search input { flex: 1; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; padding: 8px 0; min-width: 0; }
+  .search button { border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 8px 16px; font-weight: 600; flex: none; }
+  .icon-btn { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; height: 38px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; flex: none; font-size: 14px; text-decoration: none; }
+  .icon-btn .count { background: var(--heart); color: #fff; border-radius: 999px; font-size: 11px; padding: 0 6px; min-width: 18px; text-align: center; }
+  @media (max-width: 640px) {
+    .bar { flex-wrap: wrap; }
+    .search { order: 3; flex-basis: 100%; }
+    .brand { margin-right: auto; }
+  }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 16px 16px 120px; }
+  .hero { text-align: center; padding: 9vh 0 4vh; }
+  .hero h1 { font-size: clamp(26px, 5vw, 40px); letter-spacing: -.03em; margin: 0 0 6px; }
+  .hero .urdu { font-size: 18px; color: var(--muted); margin: 0 0 4px; direction: rtl; }
+  .hero p { color: var(--muted); margin: 0 0 22px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .ex { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; font-size: 14px; }
+  .ex:hover { border-color: var(--accent); }
+
+  .understood { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 12px; }
+  .understood .lead { color: var(--muted); font-size: 14px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-soft); color: var(--text); border: 1px solid transparent; border-radius: 999px; padding: 5px 6px 5px 12px; font-size: 14px; }
+  .chip b { font-weight: 600; }
+  .chip button { border: 0; background: transparent; width: 22px; height: 22px; border-radius: 50%; line-height: 1; color: var(--muted); }
+  .chip button:hover { background: var(--surface); color: var(--text); }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .tools select, .tools input { font: inherit; font-size: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; }
+  .tools input { width: 110px; }
+  .tools .spacer { flex: 1; }
+  .meta { color: var(--muted); font-size: 13px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 12px; }
+  @media (max-width: 420px) { .grid { grid-template-columns: 1fr 1fr; gap: 8px; } }
+  .card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+  .card:hover { box-shadow: var(--shadow); }
+  .card a.link { text-decoration: none; color: inherit; display: flex; flex-direction: column; flex: 1; }
+  .card .img { aspect-ratio: 1; background: #fff; display: grid; place-items: center; overflow: hidden; }
+  .card .img img { width: 100%; height: 100%; object-fit: cover; }
+  .card .body { padding: 9px 11px 11px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+  .store { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .title { font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .price { font-weight: 700; font-size: 16px; margin-top: auto; padding-top: 4px; }
+  .price s { color: var(--muted); font-weight: 400; font-size: 12.5px; margin-left: 5px; white-space: nowrap; }
+  .price .now { white-space: nowrap; }
+  .off { color: var(--accent); font-size: 12px; font-weight: 600; margin-left: 4px; white-space: nowrap; }
+  @media (max-width: 420px) { .tools input { width: 88px; } }
+  .rating { font-size: 12px; color: var(--muted); } .rating b { color: var(--star); }
+  .heart { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .heart svg { width: 18px; height: 18px; fill: none; stroke: #444; stroke-width: 2; }
+  .heart.on svg { fill: var(--heart); stroke: var(--heart); }
+  .cmp { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); padding: 0 11px 10px; }
+
+  .state { text-align: center; color: var(--muted); padding: 40px 0; }
+  .skeleton .img { background: linear-gradient(90deg, var(--surface-2), var(--line), var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+  .skeleton .line { height: 10px; border-radius: 6px; background: var(--surface-2); margin: 4px 0; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .more { display: block; margin: 20px auto 0; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 10px 22px; }
+
+  .compare-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: var(--text); color: var(--bg); border-radius: 999px; padding: 8px 8px 8px 18px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.25); z-index: 20; font-size: 14px; }
+  .compare-bar button { border: 0; border-radius: 999px; padding: 8px 14px; background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .compare-bar .clear { background: transparent; color: var(--bg); opacity: .8; font-weight: 400; padding: 8px; }
+
+  dialog { border: 0; border-radius: 18px; padding: 0; width: min(960px, calc(100vw - 24px)); max-height: calc(100vh - 40px); background: var(--surface); color: var(--text); }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  .dlg-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); }
+  .dlg-head h2 { font-size: 17px; margin: 0; }
+  .dlg-body { padding: 14px 18px 20px; overflow: auto; }
+  .close { border: 0; background: var(--surface-2); width: 32px; height: 32px; border-radius: 50%; }
+  table.cmp-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  .cmp-table th, .cmp-table td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .cmp-table th { color: var(--muted); font-weight: 500; width: 130px; }
+  .cmp-table img { width: 110px; height: 110px; object-fit: cover; border-radius: 10px; background: #fff; }
+  .cmp-table .best { color: var(--accent); font-weight: 700; }
+  .go { display: inline-block; background: var(--accent); color: var(--accent-ink); text-decoration: none; border-radius: 8px; padding: 6px 12px; font-weight: 600; font-size: 13px; }
+  .wish-list { display: grid; gap: 10px; }
+  .wish-item { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+  .wish-item img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; background: #fff; }
+  .wish-item .rm { border: 0; background: transparent; color: var(--muted); font-size: 13px; }
+
+  footer { max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="/" id="home"><span>O</span>Olykook</a>
+    <form class="search" id="searchForm" role="search">
+      <input id="q" name="q" type="search" autocomplete="off" dir="auto"
+        placeholder="Jo chahiye likhein… e.g. bachon ke joote 3000 se kam" aria-label="Search products" />
+      <button type="submit">Search</button>
+    </form>
+    <a class="icon-btn" id="askAi" href="/chat" hidden>✨ Ask AI</a>
+    <button class="icon-btn" id="wishBtn" type="button" aria-label="Wishlist">♡ <span class="count" id="wishCount" hidden>0</span></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="hero">
+    <h1>Search Pakistan's stores in your own words</h1>
+    <p class="urdu">جو چاہیے، اپنے الفاظ میں لکھیں</p>
+    <p>English, Roman Urdu or Urdu. Budget included. No filters to fiddle with.</p>
+    <div class="examples" id="examples"></div>
+  </section>
+
+  <section id="results" hidden>
+    <div class="understood" id="understood"></div>
+    <div class="tools">
+      <select id="sort" aria-label="Sort">
+        <option value="relevance">Best match</option>
+        <option value="price_asc">Price: low to high</option>
+        <option value="price_desc">Price: high to low</option>
+        <option value="rating">Best rated</option>
+      </select>
+      <input id="minP" type="number" min="0" step="100" inputmode="numeric" placeholder="Min Rs" aria-label="Minimum price" />
+      <input id="maxP" type="number" min="0" step="100" inputmode="numeric" placeholder="Max Rs" aria-label="Maximum price" />
+      <span class="spacer"></span>
+      <span class="meta" id="meta"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <button class="more" id="more" type="button" hidden>Show more</button>
+  </section>
+</main>
+
+<div class="compare-bar" id="compareBar" hidden>
+  <span id="compareCount"></span>
+  <button class="clear" id="compareClear" type="button">Clear</button>
+  <button id="compareOpen" type="button">Compare</button>
+</div>
+
+<dialog id="compareDlg"><div class="dlg-head"><h2>Compare</h2><button class="close" data-close aria-label="Close">✕</button></div><div class="dlg-body" id="compareBody"></div></dialog>
+<dialog id="wishDlg"><div class="dlg-head"><h2>Wishlist</h2><button class="close" data-close aria-label="Close">✕</button></div><div class="dlg-body" id="wishBody"></div></dialog>
+
+<footer>Prices, stock and delivery are set by each store and can change. Olykook links you to the store to buy.</footer>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : "#");
+const rs = (m) => {
+  if (!m) return "";
+  if (m.currency !== "PKR") { try { return new Intl.NumberFormat("en", { style: "currency", currency: m.currency }).format(m.amount); } catch { return `${m.amount} ${m.currency}`; } }
+  return "Rs " + Math.round(m.amount).toLocaleString("en-US");
+};
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+const EXAMPLES = ["bachon ke joote 3000 se kam", "lawn suit for eid, light colours", "gents peshawari chappal", "sasti wireless earbuds",
+  "mobile phone 50 hazar tak", "matte lipstick", "garam kambal sardiyon ke liye", "شادی کے لیے مردانہ شلوار قمیض"];
+
+let state = { q: "", raw: false, query: "", minPrice: undefined, maxPrice: undefined, sort: "relevance", limit: 24, products: [] };
+let compare = [];
+let wishlist = store.get("olykook:wishlist", []);
+
+// ── search ──
+async function run(push = true) {
+  $("#hero").hidden = true; $("#results").hidden = false;
+  const params = new URLSearchParams({ q: state.raw ? state.query : state.q, limit: String(state.limit) });
+  if (state.raw) params.set("raw", "1");
+  if (state.minPrice !== undefined) params.set("min_price", state.minPrice);
+  if (state.maxPrice !== undefined) params.set("max_price", state.maxPrice);
+  if (state.sort && state.sort !== "relevance") params.set("sort", state.sort);
+  if (push) history.pushState(null, "", "/?" + new URLSearchParams({ q: state.q }).toString());
+  $("#grid").innerHTML = Array.from({ length: 8 }, () => `<div class="card skeleton"><div class="img"></div><div class="body"><div class="line" style="width:40%"></div><div class="line"></div><div class="line" style="width:60%"></div></div></div>`).join("");
+  $("#more").hidden = true; $("#meta").textContent = "Searching…";
+  try {
+    const res = await fetch("/api/find?" + params);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Search failed");
+    const u = data.understood;
+    state.query = u.query; state.minPrice = u.minPrice; state.maxPrice = u.maxPrice; state.sort = u.sort || "relevance";
+    state.products = data.products;
+    renderUnderstood(); renderTools(); renderGrid(data);
+  } catch (err) {
+    $("#meta").textContent = "";
+    $("#grid").innerHTML = `<div class="state" style="grid-column:1/-1">Couldn't search right now. Please try again.</div>`;
+  }
+}
+
+function renderUnderstood() {
+  const chips = [`<span class="lead">Showing</span><span class="chip"><b dir="auto">${esc(state.query)}</b></span>`];
+  const price = state.minPrice !== undefined && state.maxPrice !== undefined ? `${rs({ amount: state.minPrice, currency: "PKR" })} – ${rs({ amount: state.maxPrice, currency: "PKR" })}`
+    : state.maxPrice !== undefined ? `Under ${rs({ amount: state.maxPrice, currency: "PKR" })}`
+    : state.minPrice !== undefined ? `Over ${rs({ amount: state.minPrice, currency: "PKR" })}` : "";
+  if (price) chips.push(`<span class="chip">${esc(price)}<button type="button" data-clear="price" aria-label="Remove price">✕</button></span>`);
+  const sortLabel = { price_asc: "Lowest price first", price_desc: "Highest price first", rating: "Best rated first" }[state.sort];
+  if (sortLabel) chips.push(`<span class="chip">${sortLabel}<button type="button" data-clear="sort" aria-label="Remove sort">✕</button></span>`);
+  $("#understood").innerHTML = chips.join("");
+}
+$("#understood").addEventListener("click", (e) => {
+  const what = e.target.closest("button")?.dataset.clear;
+  if (!what) return;
+  if (what === "price") { state.minPrice = undefined; state.maxPrice = undefined; }
+  if (what === "sort") state.sort = "relevance";
+  state.raw = true; state.limit = 24; run(false);
+});
+
+function renderTools() {
+  $("#sort").value = state.sort;
+  $("#minP").value = state.minPrice ?? ""; $("#maxP").value = state.maxPrice ?? "";
+}
+$("#sort").onchange = () => { state.sort = $("#sort").value; state.raw = true; state.limit = 24; run(false); };
+for (const id of ["#minP", "#maxP"]) $(id).onchange = () => {
+  const v = (s) => (s === "" ? undefined : Math.max(0, Number(s)));
+  state.minPrice = v($("#minP").value); state.maxPrice = v($("#maxP").value); state.raw = true; state.limit = 24; run(false);
+};
+
+function card(p) {
+  const off = p.originalPrice && p.price && p.originalPrice.amount > p.price.amount ? Math.round((1 - p.price.amount / p.originalPrice.amount) * 100) : 0;
+  const saved = wishlist.some((w) => w.id === p.id);
+  const inCmp = compare.some((c) => c.id === p.id);
+  return `<article class="card" data-id="${esc(p.id)}">
+    <a class="link" href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener noreferrer">
+      <div class="img">${p.imageUrl ? `<img loading="lazy" src="${esc(safeUrl(p.imageUrl))}" alt="" referrerpolicy="no-referrer">` : ""}</div>
+      <div class="body">
+        <span class="store">${esc(p.store)}</span>
+        <span class="title" dir="auto">${esc(p.title)}</span>
+        ${p.rating ? `<span class="rating"><b>★ ${p.rating}</b>${p.reviewCount ? ` (${p.reviewCount.toLocaleString()})` : ""}</span>` : ""}
+        <span class="price"><span class="now">${rs(p.price) || "See price"}</span>${off ? `<s>${rs(p.originalPrice)}</s><span class="off">${off}% off</span>` : ""}</span>
+      </div>
+    </a>
+    <button class="heart ${saved ? "on" : ""}" type="button" data-wish aria-label="${saved ? "Remove from" : "Add to"} wishlist" aria-pressed="${saved}">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3.3 5 6.6 5c2 0 3.4 1.1 4.4 2.5C12 6.1 13.4 5 15.4 5 18.7 5 21 8.3 19.5 11.8 17.5 16.4 12 21 12 21z"/></svg>
+    </button>
+    <label class="cmp"><input type="checkbox" data-cmp ${inCmp ? "checked" : ""}> Compare</label>
+  </article>`;
+}
+
+function renderGrid(data) {
+  const n = state.products.length;
+  const ran = data.providers.filter((r) => r.status === "ok").length;
+  $("#meta").textContent = n ? `${n} products` : "";
+  if (!n) {
+    $("#grid").innerHTML = `<div class="state" style="grid-column:1/-1">No products found${ran ? "" : " (no stores responded)"}. Try fewer words or a different budget.</div>`;
+    return;
+  }
+  $("#grid").innerHTML = state.products.map(card).join("");
+  $("#more").hidden = n < state.limit || state.limit >= 48;
+}
+$("#more").onclick = () => { state.limit = 48; state.raw = true; run(false); };
+
+$("#grid").addEventListener("click", (e) => {
+  const cardEl = e.target.closest(".card"); if (!cardEl) return;
+  const p = state.products.find((x) => x.id === cardEl.dataset.id); if (!p) return;
+  if (e.target.closest("[data-wish]")) { e.preventDefault(); toggleWish(p); cardEl.querySelector(".heart").classList.toggle("on", wishlist.some((w) => w.id === p.id)); }
+});
+$("#grid").addEventListener("change", (e) => {
+  if (!e.target.matches("[data-cmp]")) return;
+  const p = state.products.find((x) => x.id === e.target.closest(".card").dataset.id);
+  if (e.target.checked) { if (compare.length >= 4) { e.target.checked = false; alert("You can compare up to 4 products."); return; } compare.push(p); }
+  else compare = compare.filter((c) => c.id !== p.id);
+  renderCompareBar();
+});
+
+// ── wishlist (saved in this browser) ──
+const slim = (p) => ({ id: p.id, title: p.title, store: p.store, url: p.url, imageUrl: p.imageUrl, price: p.price, savedAt: Date.now(), savedPrice: p.price });
+function toggleWish(p) {
+  wishlist = wishlist.some((w) => w.id === p.id) ? wishlist.filter((w) => w.id !== p.id) : [slim(p), ...wishlist].slice(0, 200);
+  store.set("olykook:wishlist", wishlist); renderWishCount();
+}
+function renderWishCount() { const c = $("#wishCount"); c.hidden = !wishlist.length; c.textContent = wishlist.length; }
+$("#wishBtn").onclick = () => {
+  $("#wishBody").innerHTML = wishlist.length ? `<div class="wish-list">${wishlist.map((w) => `
+    <div class="wish-item" data-id="${esc(w.id)}">
+      ${w.imageUrl ? `<img src="${esc(safeUrl(w.imageUrl))}" alt="" referrerpolicy="no-referrer">` : "<span></span>"}
+      <div><div class="store">${esc(w.store)}</div><div class="title" dir="auto">${esc(w.title)}</div><b>${rs(w.price)}</b></div>
+      <div style="display:grid;gap:6px;justify-items:end"><a class="go" href="${esc(safeUrl(w.url))}" target="_blank" rel="noopener noreferrer">View</a><button class="rm" type="button" data-rm>Remove</button></div>
+    </div>`).join("")}</div>` : `<p class="state">Tap ♡ on any product to save it here. Your wishlist stays on this device.</p>`;
+  $("#wishDlg").showModal();
+};
+$("#wishBody").addEventListener("click", (e) => {
+  if (!e.target.matches("[data-rm]")) return;
+  const id = e.target.closest(".wish-item").dataset.id;
+  wishlist = wishlist.filter((w) => w.id !== id); store.set("olykook:wishlist", wishlist); renderWishCount();
+  e.target.closest(".wish-item").remove();
+  document.querySelector(`.card[data-id="${CSS.escape(id)}"] .heart`)?.classList.remove("on");
+  if (!wishlist.length) $("#wishBtn").click();
+});
+
+// ── compare ──
+function renderCompareBar() {
+  $("#compareBar").hidden = compare.length < 2;
+  $("#compareCount").textContent = `${compare.length} selected`;
+}
+$("#compareClear").onclick = () => { compare = []; document.querySelectorAll("[data-cmp]").forEach((c) => (c.checked = false)); renderCompareBar(); };
+$("#compareOpen").onclick = () => {
+  const prices = compare.filter((p) => p.price?.currency === "PKR").map((p) => p.price.amount);
+  const cheapest = prices.length ? Math.min(...prices) : undefined;
+  const ratings = compare.map((p) => p.rating || 0); const topRated = Math.max(...ratings);
+  const specKeys = [...new Set(compare.flatMap((p) => Object.keys(p.specs || {})))].slice(0, 12);
+  const row = (label, fn) => `<tr><th>${label}</th>${compare.map((p) => `<td>${fn(p)}</td>`).join("")}</tr>`;
+  $("#compareBody").innerHTML = `<table class="cmp-table">
+    ${row("", (p) => p.imageUrl ? `<img src="${esc(safeUrl(p.imageUrl))}" alt="" referrerpolicy="no-referrer">` : "")}
+    ${row("Product", (p) => `<span dir="auto">${esc(p.title)}</span>`)}
+    ${row("Store", (p) => esc(p.store))}
+    ${row("Price", (p) => `<span class="${p.price?.amount === cheapest ? "best" : ""}">${rs(p.price)}${p.price?.amount === cheapest && compare.length > 1 ? " · lowest" : ""}</span>`)}
+    ${row("Rating", (p) => p.rating ? `<span class="${p.rating === topRated ? "best" : ""}">★ ${p.rating}${p.reviewCount ? ` (${p.reviewCount.toLocaleString()} review${p.reviewCount === 1 ? "" : "s"})` : ""}</span>` : "No reviews yet")}
+    ${row("Availability", (p) => esc(p.availability || "—"))}
+    ${specKeys.map((k) => row(esc(k), (p) => esc(p.specs?.[k] || "—"))).join("")}
+    ${row("Top features", (p) => (p.features || []).slice(0, 3).map(esc).join("<br>") || "—")}
+    ${row("", (p) => `<a class="go" href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener noreferrer">View at store</a>`)}
+  </table>`;
+  $("#compareDlg").showModal();
+};
+document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => b.closest("dialog").close()));
+
+// ── wiring ──
+$("#searchForm").onsubmit = (e) => {
+  e.preventDefault();
+  const q = $("#q").value.trim(); if (!q) return;
+  state = { ...state, q, raw: false, minPrice: undefined, maxPrice: undefined, sort: "relevance", limit: 24 };
+  compare = []; renderCompareBar(); $("#q").blur(); run();
+};
+$("#examples").innerHTML = EXAMPLES.map((x) => `<button class="ex" type="button" dir="auto">${esc(x)}</button>`).join("");
+$("#examples").onclick = (e) => { const b = e.target.closest(".ex"); if (b) { $("#q").value = b.textContent; $("#searchForm").requestSubmit(); } };
+$("#home").onclick = (e) => { e.preventDefault(); history.pushState(null, "", "/"); showHome(); };
+function showHome() { $("#hero").hidden = false; $("#results").hidden = true; $("#q").value = ""; compare = []; renderCompareBar(); }
+function fromUrl() {
+  const q = new URLSearchParams(location.search).get("q");
+  if (q) { $("#q").value = q; state = { ...state, q, raw: false, minPrice: undefined, maxPrice: undefined, sort: "relevance", limit: 24 }; run(false); }
+  else showHome();
+}
+window.addEventListener("popstate", fromUrl);
+fetch("/api/providers").then((r) => r.json()).then((d) => { $("#askAi").hidden = !d.chat?.configured; }).catch(() => {});
+renderWishCount();
+fromUrl();
+</script>
+</body>
+</html>
